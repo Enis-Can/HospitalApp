@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="HospitalApp.Application/HospitalApp.Application.csproj" />
+  <Project Path="HospitalApp.Common/HospitalApp.Common.csproj" />
+  <Project Path="HospitalApp.Domain/HospitalApp.Domain.csproj" />
+  <Project Path="HospitalApp.Infrastructure/HospitalApp.Infrastructure.csproj" />
+  <Project Path="HospitalApp.Presentation/HospitalApp.Presentation.csproj" />
+</Solution>
