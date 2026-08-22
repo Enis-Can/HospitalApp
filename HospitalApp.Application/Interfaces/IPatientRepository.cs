@@ -9,5 +9,6 @@ namespace HospitalApp.Application.Interfaces
 {
     public interface IPatientRepository : IRepository<Patient>
     {
+        Task<Patient?> GetByUserIdAsync(Guid userId);
     }
 }

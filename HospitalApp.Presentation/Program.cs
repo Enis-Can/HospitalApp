@@ -1,16 +1,17 @@
+using FluentValidation;
+using HospitalApp.Application.Validators;
 using HospitalApp.Infrastructure;
-using HospitalApp.Infrastructure.Identity;
 using HospitalApp.Infrastructure.Persistence;
 using HospitalApp.Infrastructure.Persistence.Seed;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using HospitalApp.Application;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
-builder.Services.AddDbContext<SQLContext>(opt => opt.UseSqlServer(builder.Configuration.GetConnectionString("CS")));
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddApplication();
     
 
 var app = builder.Build();

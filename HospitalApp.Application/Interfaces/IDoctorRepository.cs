@@ -9,5 +9,6 @@ namespace HospitalApp.Application.Interfaces
 {
     public interface IDoctorRepository : IRepository<Doctor>
     {
+        public Task<Doctor?> GetByUserID(Guid userID);
     }
 }

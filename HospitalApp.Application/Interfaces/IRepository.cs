@@ -14,6 +14,7 @@ namespace HospitalApp.Application.Interfaces
         public IQueryable<T> GetAll();
         public IQueryable<T> GetAll(Expression<Func<T, bool>> expression);
         public Task<List<T>> GetAllAsync();
+        public Task<List<T>> GetAllAsync(Expression<Func<T,bool>> expression);
         public Task AddAsync(T entity);
         public void Delete(T entity);
         public void Update(T entity);

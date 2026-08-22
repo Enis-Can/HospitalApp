@@ -9,6 +9,8 @@ using HospitalApp.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using HospitalApp.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
+using HospitalApp.Application.Interfaces;
+using HospitalApp.Infrastructure.Repositories;
 
 namespace HospitalApp.Infrastructure
 {
@@ -28,6 +30,11 @@ namespace HospitalApp.Infrastructure
             })
                 .AddEntityFrameworkStores<SQLContext>()
                 .AddDefaultTokenProviders();
+            services.AddScoped<IAuthService, AuthService>();
+            services.AddScoped<IPatientRepository, PatientRepository>();
+            services.AddScoped<IDoctorRepository, DoctorRepository>();
+            services.AddScoped<IAppointmentRepository, AppointmentRepository>();
+            services.AddScoped<IHospitalRepository, HospitalRepository>();
             return services;
         }
     }
