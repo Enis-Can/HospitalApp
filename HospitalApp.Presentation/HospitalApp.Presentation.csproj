@@ -18,4 +18,10 @@
     <ProjectReference Include="..\HospitalApp.Infrastructure\HospitalApp.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Areas\Doctor\Models\" />
+    <Folder Include="Areas\Manager\Models\" />
+    <Folder Include="Areas\Patient\Models\" />
+  </ItemGroup>
+
 </Project>

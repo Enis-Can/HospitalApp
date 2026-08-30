@@ -1,0 +1,44 @@
+﻿@{
+    ViewData["Title"] = "Giriş Sayfası";
+    Layout = "_Layout";
+}
+@model LoginVM
+
+
+        <h1 class="auth-title">HRS</h1>
+        <p class="auth-subtitle mb-5">Hastane randevu sistemine erişebilmek için lütfen giriş yapınız.</p>
+
+        <form asp-controller="Account" asp-action="Login" method="post">
+            <label class="form-label" asp-for="Email"></label>
+            <div class="form-group position-relative has-icon-left">
+                <input asp-for="@Model.Email" type="email" class="form-control form-control-xl" placeholder="e-posta@adresiniz.com">
+                <div class="form-control-icon">
+                    <i class="bi bi-person"></i>
+                </div>
+            </div>
+            <span asp-validation-for="Email" class="text-danger d-block mb-4"></span>
+            <label class="form-label" asp-for="@Model.Password"></label>
+            <div class="form-group position-relative has-icon-left">
+                <input asp-for="Password" type="password" class="form-control form-control-xl" placeholder="********">
+                <div class="form-control-icon">
+                    <i class="bi bi-shield-lock"></i>
+                </div>
+            </div>
+            <span asp-validation-for="Password" class="text-danger mb-4"></span>
+            <div class="form-group position-relative">
+                <div asp-validation-summary="ModelOnly"></div>
+            </div>
+            <div class="form-check form-check-lg d-flex align-items-end">
+                <input class="form-check-input me-2" type="checkbox" value="" id="flexCheckDefault">
+                <label class="form-check-label text-gray-600" for="flexCheckDefault">
+                    Beni hatırla
+                </label>
+            </div>
+            <button class="btn btn-primary btn-block btn-lg shadow-lg mt-5">Giriş Yap</button>
+        </form>
+        <div class="text-center mt-5 text-lg fs-4">
+            <p class="text-gray-600">
+                Hesabınız Yok Mu?
+                <a asp-controller="Account" asp-action="Register" class="font-bold"> Kayıt olun</a>.
+            </p>
+        </div>

@@ -9,7 +9,7 @@ namespace HospitalApp.Application.Common
 {
     public class AuthenticationResult : ResultBase
     {
-        public Guid? UserID { get; set; }
+        public Guid? UserId { get; set; }
         public string? Role { get; set; }
     }
 }

@@ -1,0 +1,202 @@
+﻿@{
+    ViewData["Title"] = "Yeni Randevu";
+}
+@model NewAppointmentVM
+
+<div class="page-content">
+    <section class="row">
+        <div class="col-12 col-lg-9">
+            <div class="card">
+                <div class="card-header"><h4 class="card-title">Randevu Ara<p>@DateTime.Now</p></h4></div>
+                <div class="card-body">
+                    <form id="searchForm" class="form form-vertical">
+                        <div class="row">
+                            <div class="col-12">
+                                <label>İl *</label>
+                                <select id="citySelect" class="form-select" asp-items="Model.Cities">
+                                    <option value="">Seçiniz</option>
+                                </select>
+                            </div>
+                            <div class="col-12 mt-3">
+                                <label>İlçe</label>
+                                <select id="districtSelect" class="form-select" disabled>
+                                    <option value="">Farketmez</option>
+                                </select>
+                            </div>
+                            <div class="col-12 mt-3">
+                                <label>Bölüm *</label>
+                                <select id="departmentSelect" class="form-select" asp-items="Model.Departments">
+                                    <option value="">Seçiniz</option>
+                                </select>
+                            </div>
+                            <div class="col-12 mt-3">
+                                <label>Hastane</label>
+                                <select id="hospitalSelect" class="form-select" disabled>
+                                    <option value="">Farketmez</option>
+                                </select>
+                            </div>
+                            <div class="col-12 mt-3">
+                                <label>Doktor</label>
+                                <select id="doctorSelect" class="form-select" disabled>
+                                    <option value="">Farketmez (Doktor Listesi Göster)</option>
+                                </select>
+                            </div>
+                            <div class="col-12 d-flex justify-content-end mt-4">
+                                <button type="button" id="searchBtn" class="btn btn-primary" disabled>Ara</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div id="doctorResults" class="card mt-3" style="display:none">
+                <div class="card-header"><h4>Uygun Doktorlar</h4></div>
+                <div class="card-body"><div id="doctorList" class="list-group"></div></div>
+            </div>
+
+            <div id="slotSection" class="card mt-3" style="display:none">
+                <div class="card-header"><h4 id="slotDoctorName"></h4></div>
+                <div class="card-body">
+                    <input type="date" id="slotDate" class="form-control mb-3" style="max-width:220px">
+                    <div id="slotList" class="d-flex flex-wrap gap-2"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+            (function () {
+            const $ = id => document.getElementById(id);
+            let selectedDoctorId = null, selectedHospitalId = null;
+            let doctorRequestSeq = 0;
+
+            function resetDownstream(fromLevel) {
+                if (fromLevel <= 1) { $("districtSelect").innerHTML = `<option value="">Farketmez</option>`; $("districtSelect").disabled = true; }
+                if (fromLevel <= 2) { $("hospitalSelect").innerHTML = `<option value="">Farketmez</option>`; $("hospitalSelect").disabled = true; }
+                if (fromLevel <= 3) { $("doctorSelect").innerHTML = `<option value="">Önce bölüm ve şehir seçiniz</option>`; $("doctorSelect").disabled = true; }
+                $("doctorResults").style.display = "none";
+                $("slotSection").style.display = "none";
+            }
+
+            function buildSearchParams(includeDoctor) {
+                const p = new URLSearchParams({ CityId: $("citySelect").value, DepartmentId: $("departmentSelect").value });
+                if ($("districtSelect").value) p.append("DistrictId", $("districtSelect").value);
+                if ($("hospitalSelect").value) p.append("HospitalId", $("hospitalSelect").value);
+                if (includeDoctor && $("doctorSelect").value) p.append("DoctorId", $("doctorSelect").value);
+                return p;
+            }
+
+                    $("citySelect").addEventListener("change", async function () {
+            resetDownstream(1);
+            if (!this.value) return;
+            $("districtSelect").disabled = false;
+            const res = await fetch(`NewAppointment/GetDistricts?cityId=${this.value}`);
+            const districts = await res.json();
+            $("districtSelect").innerHTML = `<option value="">Farketmez</option>` + districts.map(d => `<option value="${d.id}">${d.name}</option>`).join("");
+            if ($("departmentSelect").value) await loadHospitals(); // only chain into hospitals if department's already picked
+        });
+
+            $("districtSelect").addEventListener("change", function () { resetDownstream(2); loadHospitals(); });
+            $("hospitalSelect").addEventListener("change", function () { resetDownstream(3); loadDoctorOptions(); });
+
+            $("departmentSelect").addEventListener("change", function () {
+                resetDownstream(2);
+                $("searchBtn").disabled = !$("citySelect").value || !this.value;
+                if ($("citySelect").value) loadHospitals();
+            });
+
+            async function loadHospitals() {
+                const cityId = $("citySelect").value, departmentId = $("departmentSelect").value;
+                if (!cityId || !departmentId) return;
+                resetDownstream(2);
+                $("hospitalSelect").disabled = false;
+                const params = new URLSearchParams({ cityId, departmentId });
+                if ($("districtSelect").value) params.append("districtId", $("districtSelect").value);
+                const res = await fetch(`NewAppointment/GetHospitals?${params}`);
+                const hospitals = await res.json();
+                $("hospitalSelect").innerHTML = `<option value="">Farketmez</option>` + hospitals.map(h => `<option value="${h.id}">${h.name}</option>`).join("");
+                await loadDoctorOptions();
+            }
+
+            async function loadDoctorOptions() {
+                const departmentId = $("departmentSelect").value;
+                $("doctorSelect").innerHTML = `<option value="">Yükleniyor...</option>`;
+                $("doctorSelect").disabled = true;
+                if (!departmentId) { $("doctorSelect").innerHTML = `<option value="">Önce bölüm seçiniz</option>`; return; }
+
+                const requestId = ++doctorRequestSeq;
+                const res = await fetch(`NewAppointment/SearchDoctors?${buildSearchParams(false)}`);
+                const doctors = await res.json();
+                if (requestId !== doctorRequestSeq) return;
+
+                $("doctorSelect").innerHTML = `<option value="">Farketmez (Doktor Listesi Göster)</option>` +
+                    doctors.map(d => `<option value="${d.id}" data-hospital="${d.hospitalId}">${d.name} — ${d.hospitalName}</option>`).join("");
+                $("doctorSelect").disabled = false;
+            }
+
+            $("searchBtn").addEventListener("click", async function () {
+                $("doctorResults").style.display = "none";
+                $("slotSection").style.display = "none";
+
+                if ($("doctorSelect").value) {
+                    const opt = $("doctorSelect").options[$("doctorSelect").selectedIndex];
+                    openSlots($("doctorSelect").value, opt.textContent, opt.dataset.hospital);
+                    return;
+                }
+
+                const res = await fetch(`NewAppointment/SearchDoctors?${buildSearchParams(true)}`);
+                const doctors = await res.json();
+                $("doctorList").innerHTML = doctors.length
+                    ? doctors.map(d => `
+                        <button type="button" class="list-group-item list-group-item-action doctor-pick"
+                                data-id="${d.id}" data-name="${d.name}" data-hospital="${d.hospitalId}">
+                            <strong>${d.name}</strong> — ${d.departmentName} · ${d.hospitalName}
+                        </button>`).join("")
+                    : `<p class="text-muted mb-0">Kriterlere uygun doktor bulunamadı.</p>`;
+
+                document.querySelectorAll(".doctor-pick").forEach(btn =>
+                    btn.addEventListener("click", () => openSlots(btn.dataset.id, btn.dataset.name, btn.dataset.hospital)));
+                $("doctorResults").style.display = "block";
+            });
+
+            function openSlots(doctorId, doctorName, hospitalId) {
+                selectedDoctorId = doctorId;
+                selectedHospitalId = hospitalId;
+                $("slotDoctorName").textContent = doctorName;
+
+                const todayStr = new Date().toISOString().slice(0, 10);
+                $("slotDate").min = todayStr;
+                $("slotDate").value = todayStr;
+
+                $("slotSection").style.display = "block";
+                loadSlots();
+            }
+
+            $("slotDate").addEventListener("change", loadSlots);
+
+            async function loadSlots() {
+                const res = await fetch(`NewAppointment/GetAvailableSlots?doctorId=${selectedDoctorId}&date=${$("slotDate").value}`);
+                const slots = await res.json();
+                $("slotList").innerHTML = slots.length
+                    ? slots.map(s => `<button type="button" class="btn btn-outline-primary slot-btn" data-dt="${s}">${new Date(s).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</button>`).join("")
+                    : `<p class="text-muted mb-0">Bu tarihte uygun saat bulunmamaktadır.</p>`;
+                document.querySelectorAll(".slot-btn").forEach(btn => btn.addEventListener("click", () => bookSlot(btn.dataset.dt)));
+            }
+
+            async function bookSlot(isoDate) {
+                const token = document.querySelector('#antiForgeryForm input[name="__RequestVerificationToken"]').value;
+                const body = new URLSearchParams({
+                    DoctorID: selectedDoctorId, HospitalID: selectedHospitalId, DepartmentID: $("departmentSelect").value,
+                    Date: isoDate, Duration: 30, __RequestVerificationToken: token
+                });
+                const res = await fetch("NewAppointment/Create", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body });
+                const data = await res.json();
+                Swal.fire({ icon: data.success ? "success" : "error", title: data.success ? "Randevu Oluşturuldu" : "Hata", text: data.message })
+                    .then(() => { if (data.success) window.location.href = "/Patient/Home"; });
+            }
+        })();
+    </script>
+}
+<form id="antiForgeryForm" style="display:none">@Html.AntiForgeryToken()</form>

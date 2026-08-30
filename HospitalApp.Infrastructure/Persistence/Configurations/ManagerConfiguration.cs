@@ -18,7 +18,7 @@ namespace HospitalApp.Infrastructure.Persistence.Configurations
                 .IsRequired();
             builder.HasOne(m => m.Hospital)
                 .WithMany()
-                .HasForeignKey(m => m.HospitalID)
+                .HasForeignKey(m => m.HospitalId)
                 .OnDelete(DeleteBehavior.Restrict)
                 .IsRequired();
             

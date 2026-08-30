@@ -1,0 +1,37 @@
+﻿@{
+    ViewData["Title"] = "Hastane Bölümleri";
+}
+@model HospitalDepartmentsVM
+@section CSS{
+    <link rel="stylesheet" href="~/vendors/choices.js/choices.min.css" />
+}
+<div class="page-content">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    <div class="card">
+        <div class="card-header"><h4>@Model.HospitalName — Sunulan Bölümler</h4></div>
+        <div class="card-body">
+            <form asp-action="Departments" asp-route-id="@Model.HospitalId" method="post">
+                <div class="form-group">
+                    <select name="selectedDepartmentIds" class="choices form-select multiple-remove" multiple="multiple">
+                        @foreach (var d in Model.AllDepartments)
+                        {
+                            <option value="@d.Id" selected="@(Model.SelectedDepartmentIds.Contains(d.Id))">@d.Name</option>
+                        }
+                    </select>
+
+                </div>
+                <small class="text-muted">Seçim yapmak için tıklayın.</small>
+                <div class="mt-3">
+                    <button type="submit" class="btn btn-primary">Kaydet</button>
+                    <a asp-action="Index" class="btn btn-light">Vazgeç</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script src="~/vendors/choices.js/choices.min.js"></script>
+}

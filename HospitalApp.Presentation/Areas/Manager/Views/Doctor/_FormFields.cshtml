@@ -1,0 +1,24 @@
+﻿@model DoctorFormVMBase
+
+<div class="mb-3">
+    <label class="form-label" asp-for="DepartmentId">Bölüm</label>
+    <select asp-for="DepartmentId" class="form-select">
+        <option value="">Seçiniz</option>
+        @foreach (var d in Model.Departments)
+        {
+            <option value="@d.Id">@d.Name</option>
+        }
+    </select>
+    <span asp-validation-for="DepartmentId" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label class="form-label" asp-for="HospitalId">Hastane</label>
+    <select asp-for="HospitalId" class="form-select">
+        <option value="">Seçiniz</option>
+        @foreach (var h in Model.Hospitals)
+        {
+            <option value="@h.Id">@h.Name</option>
+        }
+    </select>
+    <span asp-validation-for="HospitalId" class="text-danger"></span>
+</div>

@@ -1,0 +1,101 @@
+﻿@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+@model HomeVM
+
+
+<div class="page-content">
+    <section class="row">
+        <div class="col-12 col-lg-9">
+            <div class="row">
+                <div class="page-heading">
+                    <h3>Hastane Randevu Sistemine Hoş Geldiniz</h3>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12 col-xl-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4>Bugünün Randevuları</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover table-lg">
+                                    <thead>
+                                        <tr>
+                                            <th class="col-2">Tarih</th>
+                                            <th class="col-auto">Hastane</th>
+                                            <th class="col-3">Hasta</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (!(Model.Appointments.Count == 0))
+                                            foreach (var appointment in Model.Appointments)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <div class="d-flex align-items-center">
+                                                            <p class="font-bold ms-3 mb-0">@appointment.Date.ToString("dd.MM.yyyy HH:mm")</p>
+                                                        </div>
+                                                    </td>
+                                                    
+                                                    <td>
+                                                        <p class=" mb-0">@appointment.City-(@appointment.District) @appointment.HospitalName</p>
+                                                        <p class=" mb-0">@appointment.DepartmentName</p>
+
+                                                    </td>
+                                                    <td>
+                                                        <div class="d-flex align-items-center">
+                                                            <p class="font-bold ms-3 mb-0">@appointment.PatientName</p>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            }
+                                    </tbody>
+                                </table>
+                                @if (Model.Appointments.Count == 0)
+                                {
+                                    <p>Sistemde bugün için randevunuz bulunmamaktadır.</p>
+                                }
+                                <form id="antiForgeryForm">@Html.AntiForgeryToken()</form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-3">
+            <div class="card">
+                <div class="card-body py-4 px-5">
+                    <div class="d-flex align-items-center">
+                        <div class="avatar avatar-xl">
+                            <img src="~/images/faces/1.jpg" alt="Face 1">
+                        </div>
+                        <div class="ms-3 name">
+                            <h5 class="font-bold mb-0">@Model.Doctor.Name</h5>
+                            <h6 class="text-muted mb-1">@Model.Doctor.Department</h6>
+                            <form asp-controller="Account" asp-action="Logout" method="post" asp-area="">
+                                <button class="btn p-0" type="submit"><h6 class="text-muted mb-0">Çıkış Yap</h6></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h4>Hızlı İşlemler</h4> <!--hızlı işlem butonları-->
+                </div>
+                <div class="card-content pb-4">
+                    <div class="px-4">
+                        <a asp-controller="History" asp-action="Index" class='btn btn-block btn-xl btn-light-primary font-bold mt-3'>
+                            Tüm Randevularımı Görüntüle
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+}

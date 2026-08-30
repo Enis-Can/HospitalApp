@@ -23,22 +23,22 @@ namespace HospitalApp.Infrastructure.Persistence.Configurations
                 .IsRequired();
             builder.HasOne(a => a.Patient)
                 .WithMany(p => p.Appointments)
-                .HasForeignKey(a => a.PatientID)
+                .HasForeignKey(a => a.PatientId)
                 .OnDelete(DeleteBehavior.Restrict)
                 .IsRequired();
             builder.HasOne(a => a.Doctor)
                 .WithMany(d => d.Appointments)
-                .HasForeignKey(a => a.DoctorID)
+                .HasForeignKey(a => a.DoctorId)
                 .OnDelete(DeleteBehavior.Restrict)
                 .IsRequired();
             builder.HasOne(a => a.Hospital)
                 .WithMany()
-                .HasForeignKey(a => a.HospitalID)
+                .HasForeignKey(a => a.HospitalId)
                 .OnDelete(DeleteBehavior.Restrict)
                 .IsRequired();
             builder.HasOne(a => a.Department)
                 .WithMany()
-                .HasForeignKey(a => a.DepartmentID)
+                .HasForeignKey(a => a.DepartmentId)
                 .OnDelete(DeleteBehavior.Restrict)
                 .IsRequired();
         }

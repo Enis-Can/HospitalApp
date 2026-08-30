@@ -12,6 +12,7 @@ namespace HospitalApp.Domain.Enums
         Confirmed,
         Completed,
         Cancelled,
-        Missed
+        NoShow,
+        Expired
     }
 }

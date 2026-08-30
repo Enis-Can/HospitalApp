@@ -16,12 +16,10 @@ namespace HospitalApp.Infrastructure.Persistence.Configurations
             builder.Property(h => h.Name)
                 .HasColumnType("nvarchar(150)")
                 .IsRequired();
-            builder.Property(h => h.City)
-                .HasColumnType("nvarchar(100)")
-                .IsRequired();
-            builder.Property(h => h.District)
-                .HasColumnType("nvarchar(100)")
-                .IsRequired();
+            builder.HasOne(h => h.District)
+                .WithMany(d=>d.Hospitals)
+                .HasForeignKey(h=>h.DistrictId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

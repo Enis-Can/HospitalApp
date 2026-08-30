@@ -1,0 +1,16 @@
+﻿@{
+    Layout = "_ErrorLayout";
+    ViewData["Title"] = "Hata Kodu: 500";
+}
+<div class="error-page container">
+    <div class="col-md-8 col-12 offset-md-2">
+        <img class="img-error" src="~~/images/samples/error-500.png" alt="Not Found">
+        <div class="text-center">
+            <h1 class="error-title">Sistem Hatası</h1>
+            <p class="fs-5 text-gray-600">
+                Bu web sitesi şu anda erişilebilir değil. Daha sonra tekrar deneyin ya da geliştiriciyle iletişime geçin.
+            </p>
+            <a asp-controller="Account" asp-action="Login" class="btn btn-lg btn-outline-primary mt-3">Geri Dön</a>
+        </div>
+    </div>
+</div>

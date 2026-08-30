@@ -1,0 +1,153 @@
+﻿@{
+    var activeMenu = ViewData["ActiveMenu"]?.ToString();
+}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@TempData["Title"]</title>
+
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/bootstrap.css">
+
+    <link rel="stylesheet" href="~/vendors/iconly/bold.css">
+    <link rel="stylesheet" href="~/vendors/fontawesome/all.min.css"/>
+    <link rel="stylesheet" href="~/vendors/perfect-scrollbar/perfect-scrollbar.css">
+    <link rel="stylesheet" href="~/vendors/bootstrap-icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="~/css/app.css">
+    <link rel="stylesheet" href="~/vendors/sweetalert2/sweetalert2.min.css">
+    <link rel="stylesheet" href="~/vendors/simple-datatables/style.css" />
+    <link rel="shortcut icon" href="~/images/favicon.svg" type="image/x-icon">
+    @await RenderSectionAsync("CSS",false)
+</head>
+
+<body>
+    <div id="app">
+        <div id="sidebar" class="active">
+            <div class="sidebar-wrapper active">
+                <div class="sidebar-header">
+                    <div class="d-flex justify-content-between">
+                        <div class="logo">
+                            <a asp-controller="Home" asp-action="Index"><img src="~/images/logo/logo.png" alt="Logo" srcset=""></a>
+                        </div>
+                        <div class="toggler">
+                            <a href="#" class="sidebar-hide d-xl-none d-block"><i class="bi bi-x bi-middle"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="sidebar-menu">
+                    <ul class="menu">
+                        <li class="sidebar-title">Menü</li>
+
+                        <li class="sidebar-item @(activeMenu == "HomePage" ? "active" : "") ">
+                            <a asp-controller="Home" asp-action="Index" class='sidebar-link'>
+                                <i class="bi bi-house-fill"></i>
+                                <span>Ana Sayfa</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item has-sub @(activeMenu == "Users" ? "active" : "")">
+                            <a href="#" class='sidebar-link'>
+                                <i class="bi bi-person-badge"></i>
+                                <span>Kullanıcılar</span>
+                            </a>
+                            <ul class="submenu">
+                                <li class="submenu-item">
+                                    <a asp-controller="Doctor" asp-action="Index">
+                                        <span>Doktorlar</span>
+                                    </a>
+                                </li>
+                                <li class="submenu-item">
+                                    <a asp-controller="Patient" asp-action="Index">
+                                        <span>Hastalar</span>
+                                    </a>
+                                </li>
+                                <li class="submenu-item">
+                                    <a asp-controller="Manager" asp-action="Index">
+                                        <span>Yöneticiler</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="sidebar-item has-sub @(activeMenu == "Locations" ? "active" : "")">
+                            <a href="#" class='sidebar-link'>
+                                <i class="bi bi-geo-alt"></i>
+                                <span>Lokasyonlar</span>
+                            </a>
+                            <ul class="submenu">
+                                <li class="submenu-item">
+                                    <a asp-controller="City" asp-action="Index">
+                                        <span>Şehirler</span>
+                                    </a>
+                                </li>
+                                <li class="submenu-item">
+                                    <a asp-controller="District" asp-action="Index"'>
+                                        <span>İlçeler</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="sidebar-item @(activeMenu == "Hospitals" ? "active" : "")">
+                            <a asp-controller="Hospital" asp-action="Index" class='sidebar-link'>
+                                <i class="bi bi-hospital"></i>
+                                <span>Hastaneler</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item @(activeMenu == "Departments" ? "active" : "")">
+                            <a asp-controller="Department" asp-action="Index" class='sidebar-link'>
+                                <i class="bi bi-clipboard2-pulse"></i>
+                                <span>Bölümler</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item @(activeMenu == "Appointments" ? "active" : "")">
+                            <a asp-controller="Appointment" asp-action="Index" class='sidebar-link'>
+                                <i class="bi bi-calendar-check"></i>
+                                <span>Randevular</span>
+                            </a>
+                        </li>
+                        
+                        <li class="sidebar-item">
+                            <form asp-controller="Account" asp-action="Logout" method="post" asp-area="">
+                                <button class="btn p-0" type="submit"><h6 class="sidebar-link text-muted">Çıkış Yap</h6></button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+                <button class="sidebar-toggler btn x"><i data-feather="x"></i></button>
+            </div>
+        </div>
+        <div id="main">
+            <header class="mb-3">
+                <a href="#" class="burger-btn d-block d-xl-none">
+                    <i class="bi bi-justify fs-3"></i>
+                </a>
+            </header>
+
+            @RenderBody()
+
+            <footer>
+                <div class="footer clearfix mb-0 text-muted mt-auto">
+                    <div class="float-start">
+                        <p>2026 &copy; HospitalApp</p>
+                    </div>
+                    <div class="float-end">
+                        <p>
+                            <a href="https://github.com/Enis-Can">E.C. Açıkgöz</a> tarafından yapıldı.
+                        </p>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+    <script src="~/vendors/perfect-scrollbar/perfect-scrollbar.min.js"></script>
+    <script src="~/js/bootstrap.bundle.min.js"></script>
+    <script src="~/vendors/fontawesome/all.min.js"></script>
+    <script src="~/js/main.js"></script>
+    <script src="~/js/extensions/sweetalert2.js"></script>
+    <script src="~/vendors/sweetalert2/sweetalert2.all.min.js"></script>
+    @await RenderSectionAsync("Scripts",false)
+</body>
+
+</html>

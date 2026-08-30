@@ -18,11 +18,11 @@ namespace HospitalApp.Infrastructure.Persistence.Configurations
                 .IsRequired();
             builder.HasOne(d => d.Hospital)
                 .WithMany(h => h.Doctors)
-                .HasForeignKey(d => d.HospitalID)
+                .HasForeignKey(d => d.HospitalId)
                 .OnDelete(DeleteBehavior.Restrict);
             builder.HasOne(d => d.Department)
                 .WithMany(dep => dep.Doctors)
-                .HasForeignKey(d => d.DepartmentID)
+                .HasForeignKey(d => d.DepartmentId)
                 .OnDelete(DeleteBehavior.Restrict);
         }
     }

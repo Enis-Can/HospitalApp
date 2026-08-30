@@ -1,0 +1,106 @@
+﻿@{
+    ViewData["Title"] = "Şehirler";
+}
+@model CityIndexVM
+<div class="page-content">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h4>Şehirler</h4>
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#cityModal" onclick="openCreateModal()">Yeni Şehir</button>
+        </div>
+        <div class="card-body">
+            <table class="table table-hover" id="table1">
+                <thead>
+                    <tr>
+                        <th>Ad</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model.Cities)
+                    {
+                        <tr>
+                            <td>@c.Name</td>
+                            <td>
+                                <button type="button" class="btn btn-sm btn-light-primary" data-bs-toggle="modal" data-bs-target="#cityModal"
+                                        onclick="openEditModal('@c.Id', '@c.Name')">
+                                    Düzenle
+                                </button>
+                                <button type="button" class="btn btn-sm btn-light-danger" onclick="deleteCity('@c.Id')">Sil</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="cityModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cityModalTitle">Yeni Şehir</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="cityId" />
+                <label class="form-label">Ad</label>
+                <input type="text" id="cityName" class="form-control" />
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="saveCity()">Kaydet</button>
+            </div>
+        </div>
+    </div>
+</div>
+<form id="antiForgeryForm" style="display:none">@Html.AntiForgeryToken()</form>
+
+@section Scripts {
+    <script src="~/vendors/simple-datatables/simple-datatables.js"></script>
+    <script>
+        new simpleDatatables.DataTable(document.querySelector('#table1'), {
+        labels: {
+        placeholder: "Ara...",
+        searchTitle: "Tabloda ara",
+        noRows: "Kayıt bulunamadı",
+        info: "{rows} kayıttan {start}-{end} arası gösteriliyor",
+        noResults: "Arama sorgunuzla eşleşen sonuç yok"
+        }
+        });
+        function token() { return document.querySelector('#antiForgeryForm input[name="__RequestVerificationToken"]').value; }
+
+        function openCreateModal() {
+            document.getElementById("cityModalTitle").textContent = "Yeni Şehir";
+            document.getElementById("cityId").value = "";
+            document.getElementById("cityName").value = "";
+        }
+        function openEditModal(id, name) {
+            document.getElementById("cityModalTitle").textContent = "Şehri Düzenle";
+            document.getElementById("cityId").value = id;
+            document.getElementById("cityName").value = name;
+        }
+
+        async function saveCity() {
+            const id = document.getElementById("cityId").value;
+            const name = document.getElementById("cityName").value;
+            const url = id ? "City/Update" : "City/Create";
+            const body = new URLSearchParams({ id, name, __RequestVerificationToken: token() });
+            const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body });
+            const data = await res.json();
+            if (data.success) location.reload();
+            else Swal.fire({ icon: "error", title: "Hata", text: data.message });
+        }
+
+        async function deleteCity(id) {
+            const confirmResult = await Swal.fire({ icon: "warning", title: "Emin misiniz?", text: "Bu şehir silinecek.", showCancelButton: true, confirmButtonText: "Sil", cancelButtonText: "Vazgeç" });
+            if (!confirmResult.isConfirmed) return;
+
+            const body = new URLSearchParams({ id, __RequestVerificationToken: token() });
+            const res = await fetch("City/Delete", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body });
+            const data = await res.json();
+            if (data.success) location.reload();
+            else Swal.fire({ icon: "error", title: "Hata", text: data.message });
+        }
+    </script>
+}

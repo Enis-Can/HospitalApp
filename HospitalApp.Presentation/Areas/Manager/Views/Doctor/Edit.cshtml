@@ -1,0 +1,36 @@
+﻿@{
+    ViewData["Title"] = "Doktor Düzenle";
+}
+@model DoctorEditVM
+
+<div class="page-content">
+    <div class="card">
+        <div class="card-header"><h4>Doktoru Düzenle</h4></div>
+        <div class="card-body">
+            <form asp-action="Edit" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <div class="mb-3">
+                    <label class="form-label" asp-for="Email"></label>
+                    <input asp-for="Email" type="email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" asp-for="NewPassword">Yeni Parola (isteğe bağlı)</label>
+                    <input asp-for="NewPassword" type="password" class="form-control" placeholder="Değiştirmek istemiyorsanız boş bırakın" />
+                    <span asp-validation-for="NewPassword" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" asp-for="FullName"></label>
+                    <input asp-for="FullName" class="form-control" />
+                    <span asp-validation-for="FullName" class="text-danger"></span>
+                </div>
+                <partial name="_FormFields" model="Model" />
+                <button type="submit" class="btn btn-primary">Güncelle</button>
+                <a asp-action="Index" class="btn btn-light">Vazgeç</a>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,104 @@
+﻿@{
+    ViewData["Title"] = "Randevu Geçmişi";
+}
+@model HistoryVM
+@section CSS {
+    <link rel="stylesheet" href="~/vendors/simple-datatables/style.css">
+}
+<div class="page-content">
+    <section class="row">
+        <div class="col-12 col-lg-9">
+            <div class="row">
+                <div class="col-12 col-xl-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>@(Model.ShowingAll ? "Tüm Randevular" : "Randevular")</h3>
+                        </div>
+                        <section class="section">
+                            <div class="card">
+                                <div class="card-body">
+                                    <table class="table table-striped" id="table1">
+                                        <thead>
+                                            <tr>
+                                                <th>Tarih</th>
+                                                <th>Durum</th>
+                                                <th>Bölüm</th>
+                                                <th>Hastane</th>
+                                                <th>Hasta</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @if (Model.Appointments.Any())
+                                            {
+                                                foreach (var appointment in Model.Appointments)
+                                                {
+                                                    <tr>
+                                                        <td>@appointment.Date.ToString("dd.MM.yyyy HH:mm")</td>
+                                                        <td>@appointment.Status.ToTurkish()</td>
+                                                        <td>@appointment.DepartmentName</td>
+                                                        <td>@appointment.City-(@appointment.District) @appointment.HospitalName</td>
+                                                        <td>@appointment.PatientName</td>
+                                                    </tr>
+                                                }
+                                            }
+
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                        </section>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-3">
+            <div class="card">
+                <div class="card-body py-4 px-5">
+                    <div class="d-flex align-items-center">
+                        <div class="avatar avatar-xl">
+                            <img src="~/images/faces/1.jpg" alt="Face 1">
+                        </div>
+                        <div class="ms-3 name">
+                            <h5 class="font-bold mb-0">@Model.Doctor.Name</h5>
+                            <h6 class="text-muted mb-1">@Model.Doctor.Department</h6>
+                            <form asp-controller="Account" asp-action="Logout" method="post" asp-area="">
+                                <button class="btn p-0" type="submit"><h6 class="text-muted mb-0">Çıkış Yap</h6></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @if (!Model.ShowingAll)
+            {
+                <div class="card">
+                    <div class="card-content pb-4">
+                        <div class="px-4">
+
+                            <a asp-action="Index" asp-route-all="true" class="btn btn-block btn-xl btn-light-primary font-bold mt-3">Daha Fazla Göster</a>
+
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/vendors/simple-datatables/simple-datatables.js"></script>
+    <script>
+        // Simple Datatable
+        new simpleDatatables.DataTable(document.querySelector('#table1'), {
+        labels: {
+        placeholder: "Ara...",
+        searchTitle: "Tabloda ara",
+        perPage: "sayfa başına kayıt",
+        noRows: "Kayıt bulunamadı",
+        info: "{rows} kayıttan {start}-{end} arası gösteriliyor",
+        noResults: "Arama sorgunuzla eşleşen sonuç yok"
+        }
+        });
+    </script>
+}

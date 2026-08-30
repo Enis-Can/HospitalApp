@@ -1,0 +1,114 @@
+﻿@{
+    ViewData["Title"] = "İlçeler";
+}
+@model DistrictIndexVM
+<div class="page-content">
+    <form method="get" class="mb-3" style="max-width:300px">
+        <label class="form-label">Şehre Göre Filtrele</label>
+        <select name="selectedCityId" class="form-select" onchange="this.form.submit()">
+            <option value="">Tümü</option>
+            @foreach (var c in Model.Cities)
+            {
+                <option value="@c.Id" selected="@(Model.SelectedCityId == c.Id)">@c.Name</option>
+            }
+        </select>
+    </form>
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h4>İlçeler</h4>
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#districtModal" onclick="openCreateModal()">Yeni İlçe</button>
+        </div>
+        <div class="card-body">
+            <table class="table table-hover" id="table1">
+                <thead><tr><th>Ad</th><th>Şehir</th><th>İşlemler</th></tr></thead>
+                <tbody>
+                    @foreach (var d in Model.Districts)
+                    {
+                        <tr>
+                            <td>@d.Name</td>
+                            <td>@d.CityName</td>
+                            <td>
+                                <button type="button" class="btn btn-sm btn-light-primary" data-bs-toggle="modal" data-bs-target="#districtModal"
+                                        onclick='openEditModal("@d.Id", "@d.Name")'>
+                                    Düzenle
+                                </button>
+                                <button type="button" class="btn btn-sm btn-light-danger" onclick="deleteDistrict('@d.Id')">Sil</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="districtModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="districtModalTitle">Yeni İlçe</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="districtId" />
+                <label class="form-label">Ad</label>
+                <input type="text" id="districtName" class="form-control mb-3" />
+                <label class="form-label">Şehir</label>
+                <select id="districtCityId" class="form-select">
+                    @foreach (var c in Model.Cities)
+                    {
+                        <option value="@c.Id">@c.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="saveDistrict()">Kaydet</button>
+            </div>
+        </div>
+    </div>
+</div>
+<form id="antiForgeryForm" style="display:none">@Html.AntiForgeryToken()</form>
+@section Scripts {
+    <script src="~/vendors/simple-datatables/simple-datatables.js"></script>
+    <script>
+        new simpleDatatables.DataTable(document.querySelector('#table1'), {
+        labels: {
+        placeholder: "Ara...",
+        searchTitle: "Tabloda ara",
+        noRows: "Kayıt bulunamadı",
+        info: "{rows} kayıttan {start}-{end} arası gösteriliyor",
+        noResults: "Arama sorgunuzla eşleşen sonuç yok"
+        }
+        });
+        function token() { return document.querySelector('#antiForgeryForm input[name="__RequestVerificationToken"]').value; }
+        function openCreateModal() {
+            document.getElementById("districtModalTitle").textContent = "Yeni İlçe";
+            document.getElementById("districtId").value = "";
+            document.getElementById("districtName").value = "";
+        }
+        function openEditModal(id, name) {
+            document.getElementById("districtModalTitle").textContent = "İlçeyi Düzenle";
+            document.getElementById("districtId").value = id;
+            document.getElementById("districtName").value = name;
+        }
+        async function saveDistrict() {
+            const id = document.getElementById("districtId").value;
+            const name = document.getElementById("districtName").value;
+            const cityId = document.getElementById("districtCityId").value;
+            const url = id ? "District/Update" : "District/Create";
+            const body = new URLSearchParams({ id, name, cityId, __RequestVerificationToken: token() });
+            const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body });
+            const data = await res.json();
+            if (data.success) location.reload();
+            else Swal.fire({ icon: "error", title: "Hata", text: data.message });
+        }
+        async function deleteDistrict(id) {
+            const confirmResult = await Swal.fire({ icon: "warning", title: "Emin misiniz?", text: "Bu ilçe silinecek.", showCancelButton: true, confirmButtonText: "Sil", cancelButtonText: "Vazgeç" });
+            if (!confirmResult.isConfirmed) return;
+            const body = new URLSearchParams({ id, __RequestVerificationToken: token() });
+            const res = await fetch("District/Delete", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body });
+            const data = await res.json();
+            if (data.success) location.reload();
+            else Swal.fire({ icon: "error", title: "Hata", text: data.message });
+        }
+    </script>
+}

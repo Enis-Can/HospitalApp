@@ -1,5 +1,5 @@
 ﻿using FluentValidation;
-using HospitalApp.Application.DTOs;
+using HospitalApp.Application.DTOs.Patient;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace HospitalApp.Application.Validators
 {
-    public class RegisterPatientValidator : AbstractValidator<RegisterPatientDTO>
+    public class RegisterPatientValidator : PasswordValidatorBase<RegisterPatientDto>
     {
         public RegisterPatientValidator()
         {
@@ -20,24 +20,10 @@ namespace HospitalApp.Application.Validators
             RuleFor(p => p.Password).Must(ContainsDigit).WithMessage("Parola en az bir rakam içermelidir.");
             RuleFor(p => p.Password).Must(ContainsSpecial).WithMessage("Parola en az bir özel karakter içermelidir.");
             RuleFor(p => p.Email).EmailAddress().WithMessage("Lütfen geçerli bir e-posta adresi giriniz.");
-            RuleFor(p => p.FullName).NotNull().WithMessage("İsim alanı boş bırakılamaz.");
-        }
-
-        private bool ContainsUppercase(string password) => !String.IsNullOrEmpty(password) && password.Any(char.IsUpper);
-        private bool ContainsLowercase(string password) => !String.IsNullOrEmpty(password) && password.Any(char.IsLower);
-        private bool ContainsDigit(string password) => !String.IsNullOrEmpty(password) && password.Any(char.IsDigit);
-        private bool ContainsSpecial(string password)
-        {
-            if (!String.IsNullOrEmpty(password))
-            {
-                string specialCharacters = "!@#$%^&*()_+-=[]{}|;':\",./<>?";
-                foreach(char c in specialCharacters)
-                {
-                    if (password.Contains(c))
-                        return true;
-                }
-            }
-            return false;
+            RuleFor(p => p.FullName).NotEmpty().WithMessage("Ad soyad alanı boş bırakılamaz.");
+            RuleFor(p => p.FullName).MaximumLength(100).WithMessage("Ad soyad en fazla 100 karakter olabilir.");
+            RuleFor(p => p.DateOfBirth).LessThan(DateTime.Now).WithMessage("Doğum tarihi geçerli bir tarih olmalıdır.");
+            RuleFor(p => p.PhoneNumber).MaximumLength(15).WithMessage("Telefon numarası 15 karakterden fazla olamaz.");
         }
     }
 }

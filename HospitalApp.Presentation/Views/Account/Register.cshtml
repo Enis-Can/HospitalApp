@@ -1,0 +1,96 @@
+﻿@{
+    ViewData["Title"] = "Kayıt ol";
+    Layout = "_Layout";
+}
+@model RegisterVM
+
+<h1 class="auth-title">Kaydol</h1>
+<p class="auth-subtitle mb-5" id="stepCaption">Adım 1/2 — Giriş bilgileriniz</p>
+
+<form asp-controller="Account" asp-action="Register" method="post">
+    <div asp-validation-summary="ModelOnly"></div>
+    <div id="step1">
+        <div class="form-group position-relative has-icon-left">
+            <input asp-for="Email" type="email" class="form-control form-control-xl" placeholder="E-posta">
+            <div class="form-control-icon">
+                <i class="bi bi-envelope"></i>
+            </div>
+        </div>
+        <span asp-validation-for="Email" class="text-danger mb-4"></span>
+        <div class="form-group position-relative has-icon-left">
+            <input asp-for="Password" type="password" class="form-control form-control-xl" placeholder="Parola">
+            <div class="form-control-icon">
+                <i class="bi bi-shield-lock"></i>
+            </div>
+        </div>
+        <span asp-validation-for="Password" class="text-danger mb-4"></span>
+        <div class="form-group position-relative has-icon-left">
+            <input asp-for="ConfirmPassword" type="password" class="form-control form-control-xl" placeholder="Parola (Tekrar)">
+            <div class="form-control-icon">
+                <i class="bi bi-shield-lock"></i>
+            </div>
+        </div>
+        <span asp-validation-for="Password" class="text-danger mb-4"></span>
+        <button type="button" id="toStep2" class="btn btn-primary btn-block btn-lg shadow-lg mt-5">Devam Et</button>
+    </div>
+    <div id="step2" style="display:none">
+        <div class="form-group position-relative has-icon-left">
+            <input asp-for="FullName" type="text" class="form-control form-control-xl" placeholder="Ad Soyad">
+            <div class="form-control-icon">
+                <i class="bi bi-person"></i>
+            </div>
+        </div>
+        <span asp-validation-for="FullName" class="text-danger mb-4"></span>
+        <div class="form-group position-relative has-icon-left">
+            <input asp-for="PhoneNumber" type="tel" class="form-control form-control-xl" placeholder="Telefon Numarası">
+            <div class="form-control-icon">
+                <i class="bi bi-telephone"></i>
+            </div>
+        </div>
+        <span asp-validation-for="PhoneNumber" class="text-danger mb-4"></span>
+        <div class="form-group position-relative has-icon-left">
+            <input asp-for="DateOfBirth" type="date" class="form-control form-control-xl" placeholder="Doğum Tarihi">
+            <div class="form-control-icon">
+                <i class="bi bi-calendar"></i>
+            </div>
+        </div>
+        <span asp-validation-for="DateOfBirth" class="text-danger mb-4"></span>
+        <button type="button" id="toStep1" class="btn btn-light btn-lg">Geri</button>
+        <button type="submit" class="btn btn-primary btn-block btn-lg shadow-lg mt-5">Kaydol</button>
+    </div>
+</form>
+<div class="text-center mt-5 text-lg fs-4">
+    <p class='text-gray-600'>
+        Zaten hesabınız var mı?
+        <a asp-controller="Account" asp-action="Login" class="font-bold"> Giriş yapın</a>.
+    </p>
+</div>
+
+
+@section Scripts {
+    <script>
+        (function () {
+            const step1 = document.getElementById("step1");
+            const step2 = document.getElementById("step2");
+            const caption = document.getElementById("stepCaption");
+
+            document.getElementById("toStep2").addEventListener("click", function () {
+                var valid = true;
+                ["Email", "Password", "ConfirmPassword"].forEach(function (name) {
+                    if (window.jQuery && !$("#" + name).valid()) valid = false;
+                });
+                if (!valid) return;
+
+                step1.style.display = "none";
+                step2.style.display = "block";
+                caption.textContent = "Adım 2/2 — Kişisel bilgileriniz";
+            });
+
+            document.getElementById("toStep1").addEventListener("click", function () {
+                step2.style.display = "none";
+                step1.style.display = "block";
+                caption.textContent = "Adım 1/2 — Giriş bilgileriniz";
+            });
+        })();
+    </script>
+}

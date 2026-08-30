@@ -1,0 +1,104 @@
+﻿@using HospitalApp.Application.DTOs
+@{
+    ViewData["Title"] = "Randevular";
+    var statusOptions = (List<StatusOptionDto>)ViewBag.StatusOptions;
+}
+@model AppointmentIndexVM
+<div class="page-content">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h4>Tüm Randevular</h4>
+            <div>
+                <a asp-action="ByPerson" class="btn btn-light">Kişiye Göre Ara</a>
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#apptModal">Yeni Randevu</button>
+            </div>
+        </div>
+        <div class="card-body">
+            <table class="table table-hover" id="table1">
+                <thead><tr><th>Hasta</th><th>Doktor</th><th>Bölüm</th><th>Hastane</th><th>Tarih</th><th>Durum</th></tr></thead>
+                <tbody>
+                    @foreach (var a in Model.Appointments)
+                    {
+                        <tr>
+                            <td>@a.PatientName</td>
+                            <td>@a.DoctorName</td>
+                            <td>@a.DepartmentName</td>
+                            <td>@a.HospitalName</td>
+                            <td>@a.Date.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>
+                                <select class="form-select form-select-sm" onchange="updateStatus('@a.Id', this.value)">
+                                    @foreach (var opt in statusOptions)
+                                    {
+                                        <option value="@opt.Value" selected="@(a.Status == opt.Value)">@opt.Label</option>
+                                    }
+                                </select>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="apptModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h5>Yeni Randevu</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <label class="form-label">Hasta</label>
+                <select id="apptPatient" class="form-select mb-3"></select>
+                <label class="form-label">Doktor</label>
+                <select id="apptDoctor" class="form-select mb-3"></select>
+                <label class="form-label">Tarih ve Saat</label>
+                <input type="datetime-local" id="apptDate" class="form-control mb-3" />
+                <label class="form-label">Süre (dakika)</label>
+                <input type="number" id="apptDuration" class="form-control mb-3" value="30" />
+                <label class="form-label">Not</label>
+                <textarea id="apptNotes" class="form-control"></textarea>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-primary" onclick="saveAppointment()">Kaydet</button></div>
+        </div>
+    </div>
+</div>
+<form id="antiForgeryForm" style="display:none">@Html.AntiForgeryToken()</form>
+
+@section Scripts {
+    <script src="~/vendors/simple-datatables/simple-datatables.js"></script>
+    <script>
+        new simpleDatatables.DataTable(document.querySelector('#table1'), {
+        labels: { placeholder: "Ara...", searchTitle: "Tabloda ara", noRows: "Kayıt bulunamadı", info: "{rows} kayıttan {start}-{end} arası gösteriliyor", noResults: "Arama sorgunuzla eşleşen sonuç yok" }
+        });
+
+        function token() { return document.querySelector('#antiForgeryForm input[name="__RequestVerificationToken"]').value; }
+
+        document.getElementById("apptModal").addEventListener("show.bs.modal", async () => {
+        const patients = await (await fetch("Appointment/GetPatients")).json();
+        document.getElementById("apptPatient").innerHTML = patients.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+        const doctors = await (await fetch("Appointment/GetDoctorsList")).json();
+        document.getElementById("apptDoctor").innerHTML = doctors.map(d => `<option value="${d.id}">${d.name} — ${d.hospitalName}</option>`).join("");
+        });
+
+        async function saveAppointment() {
+        const body = new URLSearchParams({
+        patientId: document.getElementById("apptPatient").value,
+        doctorId: document.getElementById("apptDoctor").value,
+        date: document.getElementById("apptDate").value,
+        duration: document.getElementById("apptDuration").value,
+        notes: document.getElementById("apptNotes").value,
+        __RequestVerificationToken: token()
+        });
+        const res = await fetch("Appointment/Create", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body });
+        const data = await res.json();
+        if (data.success) location.reload();
+        else Swal.fire({ icon: "error", title: "Hata", text: data.message });
+        }
+
+        async function updateStatus(id, status) {
+        const body = new URLSearchParams({ id, status, __RequestVerificationToken: token() });
+        const res = await fetch("Appointment/UpdateStatus", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body });
+        const data = await res.json();
+        if (!data.success) Swal.fire({ icon: "error", title: "Hata", text: data.message });
+        }
+    </script>
+}

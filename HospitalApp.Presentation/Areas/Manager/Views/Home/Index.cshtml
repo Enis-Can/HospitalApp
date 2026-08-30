@@ -1,0 +1,173 @@
+﻿@{
+    ViewData["Title"] = "Yönetici Paneli";
+}
+@model HomeIndexVM
+
+<div class="page-heading">
+    <h3>Hoş Geldiniz, @Model.ManagerName</h3>
+</div>
+<div class="page-content">
+    <div class="col-12 col-lg-10">
+        <section class="row ">
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="card">
+                    <div class="card-body px-3 py-4">
+                        <div class="row">
+                            <div class="col-4"><div class="stats-icon purple"><i class="fas fa-hospital calendar-icon"></i></div></div>
+                            <div class="col-8">
+                                <h6 class="text-muted font-semibold">Hastaneler</h6>
+                                <h6 class="font-extrabold mb-0">@Model.TotalHospitals</h6>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="card">
+                    <div class="card-body px-3 py-4">
+                        <div class="row">
+                            <div class="col-4"><div class="stats-icon blue"><i class="fas fa-user-md calendar-icon"></i></div></div>
+                            <div class="col-8">
+                                <h6 class="text-muted font-semibold">Doktorlar</h6>
+                                <h6 class="font-extrabold mb-0">@Model.TotalDoctors</h6>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="card">
+                    <div class="card-body px-3 py-4">
+                        <div class="row">
+                            <div class="col-4"><div class="stats-icon green"><i class="fas fa-hospital-user calendar-icon"></i></div></div>
+                            <div class="col-8">
+                                <h6 class="text-muted font-semibold">Hastalar</h6>
+                                <h6 class="font-extrabold mb-0">@Model.TotalPatients</h6>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="card">
+                    <div class="card-body px-3 py-4">
+                        <div class="row">
+                            <div class="col-4"><div class="stats-icon red"><i class="fas fa-calendar-day calendar-icon"></i></div></div>
+                            <div class="col-8">
+                                <h6 class="text-muted font-semibold">Bugünkü Randevular</h6>
+                                <h6 class="font-extrabold mb-0">@Model.TodayAppointmentCount</h6>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="row mt-2">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header"><h4>Yönetim</h4></div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-12 col-md-4 col-lg-3">
+                                <a asp-controller="City" asp-action="Index" class="btn btn-block btn-xl btn-light-primary font-bold w-100 h-100 py-4">
+                                    <div class="row justify-content-center">
+                                        <div class="col-12 col-lg-2">
+                                            <i class="bi bi-geo-alt"></i>
+                                        </div>
+                                        <div class="col-12 col-lg-6">
+                                            Şehirler
+                                        </div>
+                                        
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-12 col-md-4 col-lg-3">
+                                <a asp-controller="District" asp-action="Index" class="btn btn-block btn-xl btn-light-primary font-bold w-100 h-100 py-4">
+                                    <div class="row justify-content-center">
+                                        <div class="col-12 col-lg-2">
+                                            <i class="bi bi-signpost"></i>
+                                        </div>
+                                        <div class="col-12 col-lg-6">
+                                            İlçeler
+                                        </div>
+
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-12 col-md-4 col-lg-3">
+                                <a asp-controller="Hospital" asp-action="Index" class="btn btn-block btn-xl btn-light-primary font-bold w-100 h-100 py-4">
+                                    <div class="row justify-content-center">
+                                        <div class="col-12 col-lg-2">
+                                            <i class="bi bi-hospital"></i>
+                                        </div>
+                                        <div class="col-12 col-lg-6">
+                                            Hastaneler
+                                        </div>
+
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-12 col-md-4 col-lg-3">
+                                <a asp-controller="Department" asp-action="Index" class="btn btn-block btn-xl btn-light-primary font-bold w-100 h-100 py-4">
+                                    <div class="row justify-content-center">
+                                        <div class="col-12 col-lg-2">
+                                            <i class="bi bi-clipboard2"></i>
+                                        </div>
+                                        <div class="col-12 col-lg-6">
+                                            Bölümler
+                                        </div>
+
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-12 col-md-4 col-lg-3">
+                                <a asp-controller="Doctor" asp-action="Index" class="btn btn-block btn-xl btn-light-primary font-bold w-100 h-100 py-4">
+                                    <div class="row justify-content-center">
+                                        <div class="col-12 col-lg-2">
+                                            <i class="bi bi-person-badge"></i>
+                                        </div>
+                                        <div class="col-12 col-lg-6">
+                                            Doktorlar
+                                        </div>
+
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-12 col-md-4 col-lg-3">
+                                <a asp-controller="Patient" asp-action="Index" class="btn btn-block btn-xl btn-light-primary font-bold w-100 h-100 py-4">
+                                    <div class="row justify-content-center">
+                                        <div class="col-12 col-lg-2">
+                                            <i class="bi bi-people"></i>
+                                        </div>
+                                        <div class="col-12 col-lg-6">
+                                            Hastalar
+                                        </div>
+
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-12 col-md-4 col-lg-3">
+                                <a asp-controller="Manager" asp-action="Index" class="btn btn-block btn-xl btn-light-primary font-bold w-100 h-100 py-4">
+                                    <div class="row justify-content-center">
+                                        <div class="col-12 col-lg-2">
+                                            <i class="bi bi-person-gear"></i>
+                                        </div>
+                                        <div class="col-12 col-lg-6">
+                                            Yöneticiler
+                                        </div>
+
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+@section Scripts{
+
+    <script src="~/js/pages/dashboard.js"></script>
+}

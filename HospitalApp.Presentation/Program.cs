@@ -20,12 +20,14 @@ var app = builder.Build();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
+    app.UseExceptionHandler("/Error/500");
 }
 if (app.Environment.IsDevelopment())
 {
     using var scope = app.Services.CreateScope();
-    await DbSeeder.SeedRolesAsync(scope.ServiceProvider);
+    await DbSeeder.SeedAsync(scope.ServiceProvider);
 }
+app.UseStatusCodePagesWithReExecute("/Error/{0}");
 app.UseStaticFiles();
 
 app.UseRouting();
@@ -34,7 +36,10 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllerRoute(
+    name: "areas",
+    pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
+app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+    pattern: "{controller=Account}/{action=Login}/{id?}");
 
 app.Run();

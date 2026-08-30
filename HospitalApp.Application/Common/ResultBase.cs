@@ -14,21 +14,9 @@ namespace HospitalApp.Application.Common
     }
     public class ResultBase<T> : ResultBase
     {
-        public List<T>? Results { get; set; }
+        public List<T>? Results { get; set; } = new();
 
-        public static ResultBase<T> FromResults(List<T> results,string errorMessage)
-        {
-            if (results.Count == 0)
-                return new ResultBase<T>
-                {
-                    IsSuccess = false,
-                    Errors = new() { errorMessage }
-                };
-            return new ResultBase<T>
-            {
-                IsSuccess = true,
-                Results = results
-            };
-        }
+        public static ResultBase<T> FromResults(List<T> results)
+            => new() { IsSuccess = true, Results = results ?? new() };
     }
 }
